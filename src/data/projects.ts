@@ -4,6 +4,7 @@ export type Project = {
   description: string
   stack: string[]
   href?: string
+  repoHref?: string
   featured?: boolean
 }
 
@@ -16,7 +17,7 @@ export const projects: Project[] = [
     description:
       "Plataforma para quem trabalha em vários projetos ao mesmo tempo — equipes, contextos, prazos e pendências distintas — pensada para chegar em reuniões de status sabendo exatamente o estado de cada projeto e quem é responsável por quê.",
     stack: ["Next.js", "TypeScript", "React"],
-    href: "https://github.com/0x6c67dead/plataforma-over-deployment",
+    href: "https://github.com/0x6c67dead/Pautal",
     featured: true,
   },
   {
@@ -25,7 +26,8 @@ export const projects: Project[] = [
     description:
       "Landing page institucional para uma escola e grupo de dança (jazz musical): seções de eventos, repertório e aulas, formulário de contato e painel administrativo para gerenciar o conteúdo dinamicamente.",
     stack: ["Next.js 16", "React 19", "Tailwind CSS 4", "Supabase", "Resend", "Framer Motion"],
-    href: "https://github.com/0x6c67dead/dpd_ladingpage",
+    href: "https://dancandopordentro.com.br",
+    repoHref: "https://github.com/0x6c67dead/dpd_landingpage",
     featured: true,
   },
   {
@@ -53,13 +55,21 @@ export const projects: Project[] = [
     stack: ["Next.js", "Segurança ofensiva"],
     href: "https://github.com/0x6c67dead/pentest-lab",
   },
+ // {
+ //   slug: "cifra-de-cesar",
+ //   name: "Cifra de César",
+ //   description:
+ //     "Implementação da cifra de César do zero, estudando fundamentos de criptografia clássica como base para tópicos mais avançados de segurança.",
+ //   stack: ["Criptografia"],
+ //   href: "https://github.com/0x6c67dead/Cifra-de-cesar",
+ // },
   {
-    slug: "cifra-de-cesar",
-    name: "Cifra de César",
+    slug: "skills",
+    name: "Skills",
     description:
-      "Implementação da cifra de César do zero, estudando fundamentos de criptografia clássica como base para tópicos mais avançados de segurança.",
-    stack: ["Criptografia"],
-    href: "https://github.com/0x6c67dead/Cifra-de-cesar",
+      "Coleção pessoal de skills de agente para IA de código (Claude Code) — RFC, ADRs, entrevista de arquitetura (grill-me) e aprendizado guiado — com instalação por symlink e disciplina de design incremental.",
+    stack: ["Claude Code", "Agent Skills", "Shell"],
+    href: "https://github.com/0x6c67dead/skills",
   },
 ]
 
