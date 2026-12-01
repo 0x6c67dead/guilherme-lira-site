@@ -1,18 +1,23 @@
 import { projects } from "../data/projects"
+import type { Lang } from "../i18n"
+import { FILES, HOME, isProjectsDir, projectsDir } from "./fs"
 
-// Mapa mínimo do "sistema de arquivos" do site, só pro Tab completar.
-// Diretórios terminam em "/". Arquivos com "." na frente só aparecem quando
-// o visitante começa o nome com ".", como no bash.
-const FS: Record<string, string[]> = {
-  "/": ["etc/", "home/"],
-  "/etc": ["hostname", "passwd", "shadow"],
-  "~": [".bash_history", ".flag.txt", "contato.txt", "init.sh", "perfil.json", "projetos/", "skills.txt", "sobre.md"],
-  "~/projetos": projects.map((p) => p.slug),
+// Mapa mínimo do "sistema de arquivos" do site, só pro Tab completar, com os
+// nomes do idioma atual. Diretórios terminam em "/". Arquivos com "." na
+// frente só aparecem quando o visitante começa o nome com ".", como no bash.
+function filesystem(lang: Lang): Record<string, string[]> {
+  const f = FILES[lang]
+  const slugs = projects.map((p) => p.slug)
+  return {
+    "/": ["etc/", "home/"],
+    "/etc": ["hostname", "passwd", "shadow"],
+    [HOME]: [".bash_history", ".flag.txt", f.contact, "init.sh", f.profile, `${f.projects}/`, f.skills, f.about].sort(),
+    [projectsDir(lang)]: slugs,
+  }
 }
 
-const EXECUTABLES: Record<string, string[]> = {
-  "~": ["init.sh"],
-  "~/projetos": projects.map((p) => p.slug),
+function executables(lang: Lang): Record<string, string[]> {
+  return { [HOME]: ["init.sh"], [projectsDir(lang)]: projects.map((p) => p.slug) }
 }
 
 // Easter eggs mais "secretos" ficam de fora de propósito: o Tab ajuda a
@@ -30,6 +35,7 @@ const COMMANDS = [
   "history",
   "hostname",
   "id",
+  "lang",
   "ip",
   "ls",
   "neofetch",
@@ -45,15 +51,15 @@ const COMMANDS = [
   "whoami",
 ]
 
-function resolveDir(dirPart: string, cwd: string): string | null {
+function resolveDir(dirPart: string, cwd: string, lang: Lang): string | null {
   if (dirPart === "" || dirPart === "./") return cwd
   if (dirPart === "/") return "/"
-  const dir = dirPart.replace(/\/+$/, "")
-  if (dir === "~" || dir === "/home/guest" || dir === "..") return "~"
+  const dir = dirPart.replace(/\/+$/, "").replace(/^\/home\/guest/, HOME)
+  if (dir === HOME || dir === "..") return HOME
   if (dir === "/etc") return "/etc"
-  if (dir === "~/projetos" || dir === "/home/guest/projetos" || (cwd === "~" && dir === "projetos")) {
-    return "~/projetos"
-  }
+  // Aceita o nome do diretório de projetos nos dois idiomas.
+  const absolute = dir.startsWith("~/") ? dir : cwd === HOME ? `${HOME}/${dir}` : null
+  if (absolute && isProjectsDir(absolute)) return projectsDir(lang)
   return null
 }
 
@@ -70,7 +76,7 @@ export type Completion = { value: string; options: string[] }
 // Como no bash: um candidato completa (com espaço no fim, ou "/" se for
 // diretório); vários completam até o prefixo comum; se não deu pra avançar,
 // devolve as opções pra mostrar.
-export function complete(value: string, cwd: string): Completion {
+export function complete(value: string, cwd: string, lang: Lang): Completion {
   const lastSpace = value.lastIndexOf(" ")
   const head = value.slice(0, lastSpace + 1)
   const word = value.slice(lastSpace + 1)
@@ -86,9 +92,9 @@ export function complete(value: string, cwd: string): Completion {
     const slash = word.lastIndexOf("/")
     base = word.slice(0, slash + 1)
     partial = word.slice(slash + 1)
-    const dir = resolveDir(base, cwd)
+    const dir = resolveDir(base, cwd, lang)
     if (!dir) return { value, options: [] }
-    candidates = isFirstWord ? (EXECUTABLES[dir] ?? []) : (FS[dir] ?? [])
+    candidates = isFirstWord ? (executables(lang)[dir] ?? []) : (filesystem(lang)[dir] ?? [])
     if (head.trim() === "cd") candidates = candidates.filter((c) => c.endsWith("/"))
     if (!partial.startsWith(".")) candidates = candidates.filter((c) => !c.startsWith("."))
   }

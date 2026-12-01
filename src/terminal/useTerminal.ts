@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react"
+import type { Lang } from "../i18n"
 
 // Um comando é um roteiro: a linha digitada no prompt + passos que se
 // desenrolam no tempo (saídas aparecendo, novos comandos sendo digitados,
@@ -18,6 +19,9 @@ export type Script = {
   steps: Step[]
   // `clear` não imprime a si mesmo — só limpa e devolve o prompt.
   hideCommand?: boolean
+  // `lang en`: em vez de rodar, o Terminal troca o idioma (o que reinicia o
+  // terminal com o boot no idioma novo).
+  switchLang?: Lang
 }
 
 export type Line =

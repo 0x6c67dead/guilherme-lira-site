@@ -27,7 +27,7 @@ yarn dev
 - [ ] Preencher links reais em `src/data/contact.ts` (email, LinkedIn) —
       marcados com `TODO(guilherme)`.
 - [ ] Revisar a bio em `src/data/profile.ts` (saída do `whoami`) — hoje é
-      um rascunho de estrutura.
+      um rascunho de estrutura. O site é bilíngue: revisar as versões `pt` e `en`.
 - [ ] Revisar/curar a lista de projetos em destaque (`src/data/projects.ts`).
 - [ ] Decidir domínio e hospedagem (Vercel/Netlify/Cloudflare Pages).
 

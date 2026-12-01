@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react"
 import { SquareTerminal } from "lucide-react"
 import { contactChannels } from "../data/contact"
-import { bootScript, MENU, resolveCommand } from "../terminal/commands"
+import { LANGS, makeTr, type Lang } from "../i18n"
+import { bootScript, getMenu, resolveCommand } from "../terminal/commands"
 import { complete } from "../terminal/complete"
 import { useTerminal } from "../terminal/useTerminal"
 
@@ -33,7 +34,9 @@ function BlockInput({
   onKeyDown,
   inputRef,
   autoFocus,
+  label,
 }: {
+  label: string
   value: string
   onChange: (value: string) => void
   onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void
@@ -63,7 +66,7 @@ function BlockInput({
         onSelect={(e) => syncCaret(e.currentTarget)}
         onKeyDown={onKeyDown}
         autoFocus={autoFocus}
-        aria-label="Digite um comando"
+        aria-label={label}
         autoComplete="off"
         autoCapitalize="off"
         autoCorrect="off"
@@ -85,8 +88,34 @@ function hasFinePointer() {
   return typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches
 }
 
-export function Terminal() {
+function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
+  return (
+    <div role="group" aria-label="Idioma / Language" className="mr-2 flex items-center font-mono text-xs">
+      {LANGS.map((option, i) => (
+        <span key={option} className="flex items-center">
+          {i > 0 && <span className="px-1 text-(--color-border)">·</span>}
+          <button
+            type="button"
+            onClick={() => onChange(option)}
+            aria-pressed={option === lang}
+            lang={option === "pt" ? "pt-BR" : "en"}
+            aria-label={option === "pt" ? "Português" : "English"}
+            className={`rounded-sm px-1 transition-colors ${
+              option === lang ? "text-(--color-crab)" : "text-(--color-ink-muted) hover:text-(--color-ink)"
+            }`}
+          >
+            {option.toUpperCase()}
+          </button>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+export function Terminal({ lang, onLangChange }: { lang: Lang; onLangChange: (lang: Lang) => void }) {
   const { lines, cwd, typing, busy, run, skip, cancel } = useTerminal()
+  const tr = makeTr(lang)
+  const menu = useMemo(() => getMenu(lang), [lang])
   const [selected, setSelected] = useState(0)
   const [input, setInput] = useState("")
   const [completions, setCompletions] = useState<string[]>([])
@@ -95,10 +124,11 @@ export function Terminal() {
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  // Roda o boot na montagem e de novo a cada troca de idioma.
   useEffect(() => {
-    void run(bootScript, { animateCommand: true })
+    void run(bootScript(lang), { animateCommand: true })
     return cancel
-  }, [run, cancel])
+  }, [lang, run, cancel])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -119,7 +149,7 @@ export function Terminal() {
     setSelected(index)
     setInput("")
     setCompletions([])
-    void run(MENU[index].script, { animateCommand: true })
+    void run(menu[index].script, { animateCommand: true })
   }
 
   function handleSubmit(e: FormEvent) {
@@ -128,21 +158,26 @@ export function Terminal() {
     if (!value) return runMenu(selected)
     setInput("")
     setCompletions([])
-    void run(resolveCommand(value, cwd), { animateCommand: false })
+    const script = resolveCommand(value, cwd, lang)
+    if (script.switchLang) {
+      if (script.switchLang !== lang) onLangChange(script.switchLang)
+      return
+    }
+    void run(script, { animateCommand: false })
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     // Shift+Tab continua saindo do campo, pra quem navega por teclado.
     if (e.key === "Tab" && !e.shiftKey) {
       e.preventDefault()
-      const result = complete(input, cwd)
+      const result = complete(input, cwd, lang)
       setInput(result.value)
       setCompletions(result.options)
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault()
       const delta = e.key === "ArrowDown" ? 1 : -1
-      setSelected((s) => (s + delta + MENU.length) % MENU.length)
-    } else if (input === "" && /^[1-9]$/.test(e.key) && Number(e.key) <= MENU.length) {
+      setSelected((s) => (s + delta + menu.length) % menu.length)
+    } else if (input === "" && /^[1-9]$/.test(e.key) && Number(e.key) <= menu.length) {
       e.preventDefault()
       runMenu(Number(e.key) - 1)
     }
@@ -160,13 +195,14 @@ export function Terminal() {
         <SquareTerminal size={16} className="shrink-0 text-(--color-violet)" />
         <span className="truncate font-mono text-xs text-(--color-ink-muted)">guest@crabg: {cwd}</span>
         <div className="ml-auto flex items-center gap-1">
+          <LangSwitch lang={lang} onChange={onLangChange} />
           {busy && (
             <button
               type="button"
               onClick={skip}
               className="mr-2 rounded-sm border border-(--color-border) px-2 py-0.5 font-mono text-xs text-(--color-ink-muted) transition-colors hover:border-(--color-crab) hover:text-(--color-crab)"
             >
-              pular <span className="hidden sm:inline">[esc]</span>
+              {tr("pular", "skip")} <span className="hidden sm:inline">[esc]</span>
             </button>
           )}
           {contactChannels.map(({ id, href, label, icon: Icon }) => (
@@ -217,9 +253,9 @@ export function Terminal() {
 
         {!busy && (
           <div className="mt-4">
-            <p className="text-(--color-ink-muted)"># escolha um comando ou digite help</p>
+            <p className="text-(--color-ink-muted)">{tr("# escolha um comando ou digite help", "# pick a command or type help")}</p>
             <ul className="mt-2 space-y-0.5">
-              {MENU.map((item, i) => (
+              {menu.map((item, i) => (
                 <li key={item.command}>
                   <button
                     type="button"
@@ -243,6 +279,7 @@ export function Terminal() {
             <form onSubmit={handleSubmit} className="mt-4 flex items-baseline">
               <Prompt cwd={cwd} />
               <BlockInput
+                label={tr("Digite um comando", "Type a command")}
                 inputRef={inputRef}
                 value={input}
                 onChange={(value) => {
@@ -267,7 +304,10 @@ export function Terminal() {
       </div>
 
       <div className="hidden border-t border-(--color-border) px-4 py-1.5 font-mono text-[11px] text-(--color-ink-muted) sm:block">
-        ↑↓ navegar · enter executar · 1–{MENU.length} atalho · tab completar · esc pular animação
+        {tr(
+          `↑↓ navegar · enter executar · 1–${menu.length} atalho · tab completar · esc pular animação`,
+          `↑↓ navigate · enter run · 1–${menu.length} shortcut · tab complete · esc skip animation`,
+        )}
       </div>
     </div>
   )
