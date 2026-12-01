@@ -65,7 +65,7 @@ function JsonValue({ value }: { value: string | string[] }) {
 
 function ProfileJson() {
   return (
-    <pre className="mt-3 overflow-x-auto rounded-sm border border-(--color-border) bg-black/30 p-4 font-mono text-xs leading-relaxed sm:text-sm">
+    <pre className="mt-3 overflow-x-auto rounded-sm border border-(--color-border) bg-black p-4 font-mono text-xs leading-relaxed sm:text-sm">
       <code>
         <span className="text-(--color-ink-muted)">{"{"}</span>
         {profile.map(({ key, value }, i) => (

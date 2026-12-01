@@ -6,7 +6,7 @@
 
   --color-bg: #050508;
   --color-bg-soft: #0a0912;
-  --color-surface: #12101a;
+  --color-surface: #000000;
   --color-border: #262031;
 
   --color-ink: #e9e9f0;
@@ -64,33 +64,10 @@ body {
   overflow: hidden;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
-  background-size: 6px 6px;
+    linear-gradient(rgba(168, 85, 247, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.025) 1px, transparent 1px);
+  background-size: 12px 12px;
   mask-image: linear-gradient(to bottom, black, black 60%, transparent 95%);
-}
-
-.cyber-backdrop::before,
-.cyber-backdrop::after {
-  content: "";
-  position: absolute;
-  width: 55vmax;
-  height: 55vmax;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.08;
-}
-
-.cyber-backdrop::before {
-  top: -15%;
-  left: -12%;
-  background: var(--color-violet-soft);
-}
-
-.cyber-backdrop::after {
-  top: 20%;
-  right: -15%;
-  background: var(--color-crab-soft);
 }
 
 /* Scanline sweep: a slow light band crossing the viewport, classic CRT feel */
