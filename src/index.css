@@ -35,26 +35,6 @@ body {
   color: var(--color-bg);
 }
 
-@keyframes terminal-blink {
-  0%,
-  50% {
-    opacity: 1;
-  }
-  50.01%,
-  100% {
-    opacity: 0;
-  }
-}
-
-.terminal-cursor {
-  animation: terminal-blink 1s steps(1, jump-none) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .terminal-cursor {
-    animation: none;
-  }
-}
 
 /* Glitch text: hover a .glitch element with data-text set to its own content */
 .glitch {

@@ -8,6 +8,10 @@ export type Step =
   | { kind: "out"; node: ReactNode; delay?: number }
   | { kind: "cd"; to: string }
   | { kind: "wait"; ms: number }
+  | { kind: "clear" }
+  // Animação quadro a quadro: uma linha só, com o conteúdo trocado a cada
+  // `interval` ms. Ao pular, vai direto pro último quadro.
+  | { kind: "frames"; frames: ReactNode[]; interval: number }
 
 export type Script = {
   command: string
@@ -118,6 +122,22 @@ export function useTerminal() {
           case "wait":
             await sleep(step.ms)
             break
+          case "clear":
+            setLines([])
+            break
+          case "frames": {
+            const { frames, interval } = step
+            const id = nextLineIdRef.current++
+            setLines((prev) => [...prev, { id, kind: "out", node: frames[0] }])
+            for (let i = 1; i < frames.length; i++) {
+              await sleep(interval)
+              if (!alive()) return
+              const node = skippingRef.current ? frames[frames.length - 1] : frames[i]
+              setLines((prev) => prev.map((line) => (line.id === id ? { ...line, node } : line)))
+              if (skippingRef.current) break
+            }
+            break
+          }
         }
       }
 

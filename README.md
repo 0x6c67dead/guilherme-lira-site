@@ -30,3 +30,11 @@ yarn dev
       um rascunho de estrutura.
 - [ ] Revisar/curar a lista de projetos em destaque (`src/data/projects.ts`).
 - [ ] Decidir domínio e hospedagem (Vercel/Netlify/Cloudflare Pages).
+
+## Ideias em avaliação
+
+Easter eggs e recursos do terminal que agradaram mas ainda estão em aberto:
+
+- [ ] Histórico com ↑/↓ como no bash (hoje as setas navegam o menu; daria pra
+      usá-las no histórico quando houver texto digitado).
+- [ ] `exploit` / `msfconsole` — banner falso do Metasploit.

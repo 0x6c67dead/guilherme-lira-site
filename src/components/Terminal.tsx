@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react"
 import { SquareTerminal } from "lucide-react"
 import { contactChannels } from "../data/contact"
 import { bootScript, MENU, resolveCommand } from "../terminal/commands"
+import { complete } from "../terminal/complete"
 import { useTerminal } from "../terminal/useTerminal"
 
 function Prompt({ cwd }: { cwd: string }) {
@@ -15,12 +16,68 @@ function Prompt({ cwd }: { cwd: string }) {
   )
 }
 
-function Cursor() {
+// Cursor em bloco, sempre sólido.
+function Cursor({ char = " " }: { char?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className="terminal-cursor ml-0.5 inline-block h-[1.05em] w-[0.55em] translate-y-[0.15em] bg-(--color-crab)"
-    />
+    <span aria-hidden="true" className="whitespace-pre bg-(--color-crab) text-(--color-bg)">
+      {char}
+    </span>
+  )
+}
+
+// Input real (invisível) por cima de um espelho do texto com cursor em bloco
+// desenhado à mão — o caret nativo do navegador é sempre uma barrinha.
+function BlockInput({
+  value,
+  onChange,
+  onKeyDown,
+  inputRef,
+  autoFocus,
+}: {
+  value: string
+  onChange: (value: string) => void
+  onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void
+  inputRef: RefObject<HTMLInputElement | null>
+  autoFocus: boolean
+}) {
+  const [caret, setCaret] = useState(value.length)
+  const pos = Math.min(caret, value.length)
+  const syncCaret = (el: HTMLInputElement) => setCaret(el.selectionStart ?? el.value.length)
+
+  // Quando o valor muda por fora (Tab completando), o navegador joga o
+  // caret pro fim — o espelho acompanha.
+  useEffect(() => {
+    const el = inputRef.current
+    setCaret(el && document.activeElement === el ? (el.selectionStart ?? value.length) : value.length)
+  }, [value, inputRef])
+
+  return (
+    <span className="relative min-w-0 flex-1">
+      <input
+        ref={inputRef}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value)
+          syncCaret(e.target)
+        }}
+        onSelect={(e) => syncCaret(e.currentTarget)}
+        onKeyDown={onKeyDown}
+        autoFocus={autoFocus}
+        aria-label="Digite um comando"
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="go"
+        // text-base evita o zoom automático do iOS ao focar inputs < 16px.
+        className="absolute inset-0 h-full w-full text-base opacity-0"
+      />
+      <span aria-hidden="true" className="pointer-events-none break-all whitespace-pre-wrap text-(--color-ink)">
+        {value.slice(0, pos)}
+        <Cursor char={value[pos] ?? " "} />
+        {value.slice(pos + 1)}
+      </span>
+    </span>
   )
 }
 
@@ -32,6 +89,7 @@ export function Terminal() {
   const { lines, cwd, typing, busy, run, skip, cancel } = useTerminal()
   const [selected, setSelected] = useState(0)
   const [input, setInput] = useState("")
+  const [completions, setCompletions] = useState<string[]>([])
   // No celular, focar o input sozinho abriria o teclado sem o visitante pedir.
   const [autoFocus] = useState(hasFinePointer)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -60,6 +118,7 @@ export function Terminal() {
     if (busy) return
     setSelected(index)
     setInput("")
+    setCompletions([])
     void run(MENU[index].script, { animateCommand: true })
   }
 
@@ -68,11 +127,18 @@ export function Terminal() {
     const value = input.trim()
     if (!value) return runMenu(selected)
     setInput("")
+    setCompletions([])
     void run(resolveCommand(value, cwd), { animateCommand: false })
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    // Shift+Tab continua saindo do campo, pra quem navega por teclado.
+    if (e.key === "Tab" && !e.shiftKey) {
+      e.preventDefault()
+      const result = complete(input, cwd)
+      setInput(result.value)
+      setCompletions(result.options)
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault()
       const delta = e.key === "ArrowDown" ? 1 : -1
       setSelected((s) => (s + delta + MENU.length) % MENU.length)
@@ -142,6 +208,13 @@ export function Terminal() {
           </p>
         )}
 
+        {/* Enquanto a saída roda, o cursor espera na linha de baixo. */}
+        {busy && typing === null && (
+          <p>
+            <Cursor />
+          </p>
+        )}
+
         {!busy && (
           <div className="mt-4">
             <p className="text-(--color-ink-muted)"># escolha um comando ou digite help</p>
@@ -169,27 +242,32 @@ export function Terminal() {
 
             <form onSubmit={handleSubmit} className="mt-4 flex items-baseline">
               <Prompt cwd={cwd} />
-              <input
-                ref={inputRef}
+              <BlockInput
+                inputRef={inputRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(value) => {
+                  setInput(value)
+                  setCompletions([])
+                }}
                 onKeyDown={handleKeyDown}
                 autoFocus={autoFocus}
-                aria-label="Digite um comando"
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                className="min-w-0 flex-1 bg-transparent text-(--color-ink) caret-(--color-crab) outline-none"
               />
             </form>
+            {completions.length > 0 && (
+              <p className="flex flex-wrap gap-x-6 text-(--color-ink-muted)">
+                {completions.map((option) => (
+                  <span key={option} className={option.endsWith("/") ? "text-(--color-violet)" : undefined}>
+                    {option}
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         )}
       </div>
 
       <div className="hidden border-t border-(--color-border) px-4 py-1.5 font-mono text-[11px] text-(--color-ink-muted) sm:block">
-        ↑↓ navegar · enter executar · 1–{MENU.length} atalho · esc pular animação
+        ↑↓ navegar · enter executar · 1–{MENU.length} atalho · tab completar · esc pular animação
       </div>
     </div>
   )
