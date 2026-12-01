@@ -24,9 +24,9 @@ yarn dev
 
 ## Pendências antes de publicar
 
-- [ ] Preencher links reais em `src/components/Hero.tsx` e `src/components/Contact.tsx`
-      (email, LinkedIn) — marcados com `TODO(guilherme)`.
-- [ ] Revisar o texto da seção "Sobre" (`src/components/About.tsx`) — hoje é
+- [ ] Preencher links reais em `src/data/contact.ts` (email, LinkedIn) —
+      marcados com `TODO(guilherme)`.
+- [ ] Revisar a bio em `src/data/profile.ts` (saída do `whoami`) — hoje é
       um rascunho de estrutura.
 - [ ] Revisar/curar a lista de projetos em destaque (`src/data/projects.ts`).
 - [ ] Decidir domínio e hospedagem (Vercel/Netlify/Cloudflare Pages).
