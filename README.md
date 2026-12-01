@@ -18,8 +18,8 @@ direção a uma marca pessoal mais forte (comunidade, palestras, blog).
 ## Rodando localmente
 
 ```bash
-npm install
-npm run dev
+yarn install
+yarn dev
 ```
 
 ## Pendências antes de publicar
