@@ -10,14 +10,18 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Backend & dados",
-    items: ["Node.js", "Supabase (Postgres)", "Server Actions", "Resend"],
+    items: ["Node.js", "Postgres", "SQL", "Server Actions", "Resend"],
   },
   {
-    title: "Segurança ofensiva",
-    items: ["Fundamentos de pentest", "Sockets & TLS na mão", "Criptografia clássica", "Python"],
+    title: "Segurança ofensiva & defensiva",
+    items: ["Fundamentos de pentest", "Hardening & blue team", "Sockets & TLS na mão", "Criptografia clássica", "Python"],
   },
   {
-    title: "Infra & sistema",
-    items: ["Linux (Arch)", "Hyprland/Wayland", "Neovim", "Shell scripting", "Git"],
+    title: "Infra & provisionamento",
+    items: ["Linux (Arch)", "Docker", "Kubernetes", "Provisionamento (IaC)", "Hyprland/Wayland", "Shell scripting", "Git"],
+  },
+  {
+    title: "Gestão & arquitetura",
+    items: ["Coordenação de projetos", "Arquitetura de sistemas", "Desenho de API", "Code review"],
   },
 ]
