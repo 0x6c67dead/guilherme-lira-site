@@ -8,16 +8,20 @@ import { Skills } from "./components/Skills"
 
 function App() {
   return (
-    <div className="min-h-screen">
-      <Nav />
-      <main>
-        <Hero />
-        <About />
-        <Projects />
-        <Skills />
-        <Contact />
-      </main>
-      <Footer />
+    <div className="relative min-h-screen">
+      <div className="cyber-backdrop" aria-hidden="true" />
+      <div className="scanline-sweep" aria-hidden="true" />
+      <div className="relative z-10">
+        <Nav />
+        <main>
+          <Hero />
+          <About />
+          <Projects />
+          <Skills />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
     </div>
   )
 }

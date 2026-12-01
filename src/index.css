@@ -34,3 +34,164 @@ body {
   background-color: var(--color-crab);
   color: var(--color-bg);
 }
+
+@keyframes terminal-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.terminal-cursor {
+  animation: terminal-blink 1s steps(1, jump-none) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-cursor {
+    animation: none;
+  }
+}
+
+/* Backdrop: faint circuit grid + ambient glow blobs, fixed behind all content */
+.cyber-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(to bottom, black, black 60%, transparent 95%);
+}
+
+.cyber-backdrop::before,
+.cyber-backdrop::after {
+  content: "";
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.08;
+}
+
+.cyber-backdrop::before {
+  top: -15%;
+  left: -12%;
+  background: var(--color-violet-soft);
+}
+
+.cyber-backdrop::after {
+  top: 20%;
+  right: -15%;
+  background: var(--color-crab-soft);
+}
+
+/* Scanline sweep: a slow light band crossing the viewport, classic CRT feel */
+.scanline-sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, rgba(168, 85, 247, 0.035) 50%, transparent 100%);
+  background-size: 100% 220%;
+  animation: scan-sweep 9s linear infinite;
+}
+
+@keyframes scan-sweep {
+  0% {
+    background-position: 0 -120%;
+  }
+  100% {
+    background-position: 0 220%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline-sweep {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Glitch text: hover a .glitch element with data-text set to its own content */
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.glitch:hover::before,
+.glitch:hover::after {
+  opacity: 0.85;
+}
+
+.glitch:hover::before {
+  color: var(--color-crab);
+  clip-path: inset(0 0 55% 0);
+  animation: glitch-1 0.4s infinite linear;
+}
+
+.glitch:hover::after {
+  color: var(--color-violet);
+  clip-path: inset(55% 0 0 0);
+  animation: glitch-2 0.4s infinite linear;
+}
+
+@keyframes glitch-1 {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-2px, 1px);
+  }
+  40% {
+    transform: translate(-1px, -1px);
+  }
+  60% {
+    transform: translate(2px, 1px);
+  }
+  80% {
+    transform: translate(1px, -1px);
+  }
+}
+
+@keyframes glitch-2 {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(2px, -1px);
+  }
+  40% {
+    transform: translate(1px, 1px);
+  }
+  60% {
+    transform: translate(-2px, -1px);
+  }
+  80% {
+    transform: translate(-1px, 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch:hover::before,
+  .glitch:hover::after {
+    animation: none;
+    opacity: 0;
+  }
+}
