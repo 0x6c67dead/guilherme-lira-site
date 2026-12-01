@@ -88,7 +88,7 @@ export function Hero() {
   return (
     <section id="top" className="relative flex min-h-screen flex-col justify-center px-6 py-28">
       <div className="mx-auto w-full max-w-3xl">
-        <div className="rounded-md border border-(--color-border) bg-black/40 shadow-[0_0_40px_-12px_var(--color-violet)] backdrop-blur-sm">
+        <div className="rounded-md border border-(--color-border) bg-black/85 shadow-[0_0_40px_-12px_var(--color-violet)]">
           <div className="flex items-center gap-2 border-b border-(--color-border) px-4 py-3">
             <SquareTerminal size={16} className="text-(--color-violet)" />
             <span className="font-mono text-xs text-(--color-ink-muted)">guest@crabg:~</span>

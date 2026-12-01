@@ -70,29 +70,39 @@ body {
   mask-image: linear-gradient(to bottom, black, black 60%, transparent 95%);
 }
 
-/* Scanline sweep: a slow light band crossing the viewport, classic CRT feel */
+/* Scanline sweep: a slow light band crossing the viewport, classic CRT feel.
+   Animated via transform (compositor-only) instead of background-position,
+   which would repaint the whole viewport every frame. */
 .scanline-sweep {
   position: fixed;
   inset: 0;
   z-index: 1;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.scanline-sweep::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 60vh;
   background: linear-gradient(to bottom, transparent 0%, rgba(168, 85, 247, 0.035) 50%, transparent 100%);
-  background-size: 100% 220%;
+  will-change: transform;
   animation: scan-sweep 9s linear infinite;
 }
 
 @keyframes scan-sweep {
   0% {
-    background-position: 0 -120%;
+    transform: translateY(-60vh);
   }
   100% {
-    background-position: 0 220%;
+    transform: translateY(100vh);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scanline-sweep {
-    animation: none;
     display: none;
   }
 }

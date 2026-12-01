@@ -14,6 +14,8 @@ const TRAIL_FALLOFF = 0.82
 // perfeitamente mecânico, sem criar buraco perceptível no fluxo.
 const MIN_RESET_GAP_MS = 0
 const MAX_RESET_GAP_MS = 250
+// A chuva é decorativa: 30fps basta e corta pela metade o custo por segundo.
+const FRAME_INTERVAL_MS = 1000 / 30
 
 type Lane = {
   x: number
@@ -76,8 +78,9 @@ export function MatrixRain() {
     let lanes: Lane[] = []
     let rafId = 0
     let lastTime = performance.now()
+    let laidOutWidth = 0
 
-    function setup() {
+    function resizeCanvas() {
       const { innerWidth, innerHeight } = window
       const dpr = window.devicePixelRatio || 1
       canvas.width = innerWidth * dpr
@@ -85,7 +88,15 @@ export function MatrixRain() {
       canvas.style.width = `${innerWidth}px`
       canvas.style.height = `${innerHeight}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      // Redimensionar o canvas reseta o estado do contexto, então a fonte é
+      // definida aqui, e não a cada frame.
+      ctx.font = "14px 'Fira Code', monospace"
+      ctx.textAlign = "center"
+    }
 
+    function layoutLanes() {
+      const { innerWidth, innerHeight } = window
+      laidOutWidth = innerWidth
       const totalColumns = Math.max(1, Math.floor(innerWidth / COLUMN_WIDTH))
       const laneCount = Math.max(1, Math.floor(totalColumns / LANE_GAP_COLUMNS))
 
@@ -100,13 +111,16 @@ export function MatrixRain() {
     }
 
     function draw(now: number) {
-      const dt = now - lastTime
+      rafId = requestAnimationFrame(draw)
+      const elapsed = now - lastTime
+      if (elapsed < FRAME_INTERVAL_MS) return
+      // Limita o dt pra que, ao voltar de uma aba em segundo plano, as faixas
+      // não pulem de uma vez pro fim da tela.
+      const dt = Math.min(elapsed, 100)
       lastTime = now
       const { innerWidth, innerHeight } = window
 
       ctx.clearRect(0, 0, innerWidth, innerHeight)
-      ctx.font = "14px 'Fira Code', monospace"
-      ctx.textAlign = "center"
 
       for (const lane of lanes) {
         if (lane.waiting) {
@@ -144,15 +158,17 @@ export function MatrixRain() {
           Object.assign(lane, respawned)
         }
       }
-
-      rafId = requestAnimationFrame(draw)
     }
 
-    setup()
+    resizeCanvas()
+    layoutLanes()
     rafId = requestAnimationFrame(draw)
 
+    // No celular, a barra de endereço aparecendo/sumindo dispara resize só de
+    // altura — aí basta redimensionar o canvas, sem reiniciar a chuva.
     function handleResize() {
-      setup()
+      resizeCanvas()
+      if (window.innerWidth !== laidOutWidth) layoutLanes()
     }
     window.addEventListener("resize", handleResize)
 
