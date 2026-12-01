@@ -89,7 +89,7 @@ export function Terminal() {
   }
 
   return (
-    <div className="flex h-full max-h-[820px] w-full max-w-4xl flex-col overflow-hidden rounded-md border border-(--color-border) bg-black/85 shadow-[0_0_40px_-12px_var(--color-violet)]">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-md border border-(--color-border) bg-black">
       <div className="flex items-center gap-2 border-b border-(--color-border) px-4 py-2.5">
         <SquareTerminal size={16} className="shrink-0 text-(--color-violet)" />
         <span className="truncate font-mono text-xs text-(--color-ink-muted)">guest@crabg: {cwd}</span>
