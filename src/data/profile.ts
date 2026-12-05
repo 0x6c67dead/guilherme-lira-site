@@ -5,7 +5,7 @@ export const identity: { name: string; alias: string; user: string; tagline: Loc
   alias: "CrabG",
   user: "crabg",
   tagline: {
-    pt: "Desenvolvedor full-stack e estudante de segurança ofensiva e defensiva",
+    pt: "Desenvolvedor full-stack e profissional de segurança ofensiva e defensiva",
     en: "Full-stack developer and offensive & defensive security student",
   },
 }
@@ -39,10 +39,10 @@ export const profileFields: Record<Lang, ProfileField[]> = {
 // atualizar as duas versões (pt e en).
 export const bio: Record<Lang, string[]> = {
   pt: [
-    "Sou desenvolvedor full-stack e hoje também atuo na coordenação de projetos e na arquitetura das soluções — do desenho do sistema ao deploy, passando por frontend, backend e banco de dados. Gosto de entender como as coisas funcionam por baixo do capô, e é esse instinto que me levou a estudar segurança ofensiva e defensiva por conta própria: reimplementar protocolos na mão, pensar como um atacante antes de desenhar a defesa.",
+    "Sou desenvolvedor full-stack e hoje também atuo na coordenação de projetos e na arquitetura das soluções — do desenho do sistema ao deploy, passando por frontend, backend e banco de dados. Gosto de entender como as coisas funcionam por baixo do capô, e é esse instinto que me levou a atuar em segurança ofensiva e defensiva: reimplementar protocolos na mão, pensar como um atacante antes de desenhar a defesa.",
     "Na infraestrutura, me divido entre provisionamento de ambientes e orquestração de containers com Kubernetes — do meu próprio setup em Arch Linux a clusters usados em projetos reais. Pra mim, arquitetura, segurança e infra entram desde o primeiro desenho do sistema, não como etapa separada depois que o código já está pronto.",
     "O apelido CrabG vem do mangue de Pernambuco, onde cresci — o caranguejo é teimoso, anda de lado quando precisa, mas sempre chega no destino. É assim que encaro aprender algo novo.",
-    "O plano daqui pra frente é simples: continuar construindo, documentar o que estudo e, com o tempo, levar isso pra fora — comunidade, blog, talvez uma palestra.",
+    "O plano daqui pra frente é simples: continuar construindo, documentar o que aprendo e, com o tempo, levar isso pra fora — comunidade, blog, talvez uma palestra.",
   ],
   en: [
     "I'm a full-stack developer, and these days I also coordinate projects and design the architecture of the solutions — from system design to deploy, across frontend, backend and databases. I like understanding how things work under the hood, and that instinct is what led me to study offensive and defensive security on my own: reimplementing protocols by hand, thinking like an attacker before designing the defense.",

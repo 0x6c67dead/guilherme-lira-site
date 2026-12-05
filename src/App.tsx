@@ -5,7 +5,7 @@ import { identity } from "./data/profile"
 import { getInitialLang, LangContext, persistLang, type Lang } from "./i18n"
 
 const META_DESCRIPTION: Record<Lang, string> = {
-  pt: "Guilherme Lira (CrabG) — desenvolvedor full-stack e estudante de segurança ofensiva. Projetos, stack e estudos em dev e pentest.",
+  pt: "Guilherme Lira (CrabG) — desenvolvedor full-stack e profissional de segurança ofensiva. Projetos, stack e estudos em dev e pentest.",
   en: "Guilherme Lira (CrabG) — full-stack developer and offensive security student. Projects, stack and studies in dev and pentesting.",
 }
 
