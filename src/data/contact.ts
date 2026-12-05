@@ -3,7 +3,13 @@ import { GithubIcon, LinkedinIcon } from "../components/icons/BrandIcons"
 
 // TODO(guilherme): confirmar/ajustar links reais antes de publicar.
 export const contactChannels = [
-  { id: "email", label: "Email", href: "mailto:TODO@example.com", display: "TODO@example.com", icon: Mail },
+  {
+    id: "email",
+    label: "Email",
+    href: "mailto:guilherme.liratsouza@gmail.com",
+    display: "guilherme.liratsouza@gmail.com",
+    icon: Mail,
+  },
   {
     id: "github",
     label: "GitHub",
